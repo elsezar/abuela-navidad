@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recetas de la Abuela | Diciembre Mágico</title>
+
+    <!-- Google Fonts (Editorial Serif + Bold Sans combinadas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Open+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+        rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        body: ['"Open Sans"', 'sans-serif'],
+                        accent: ['"Instrument Serif"', 'serif'],
+                        manrope: ['"Manrope"', 'sans-serif'],
+                    },
+                    colors: {
+                        background: 'hsl(var(--background))',
+                        foreground: 'hsl(var(--foreground))',
+                        primary: 'hsl(var(--primary))',
+                        'primary-foreground': 'hsl(var(--primary-foreground))',
+                        secondary: 'hsl(var(--secondary))',
+                        muted: 'hsl(var(--muted))',
+                        'muted-foreground': 'hsl(var(--muted-foreground))',
+                        accent: 'hsl(var(--accent))',
+                        border: 'hsl(var(--border))',
+                        neonGreen: '#00FF9D',
+                    },
+                    borderRadius: {
+                        DEFAULT: '2px',
+                    },
+                    keyframes: {
+                        marquee: {
+                            '0%': { transform: 'translateX(0)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        },
+                    },
+                    animation: {
+                        marquee: 'marquee 60s linear infinite',
+                    },
+                },
+            },
+        };
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- GSAP 3.14.2 + ScrollTrigger + SplitText -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/SplitText.min.js"></script>
+
+    <!-- Lottie Web -->
+    <script src="https://cdn.jsdelivr.net/npm/lottie-web@5.12.2/build/player/lottie.min.js"></script>
+
+    <style>
+        :root {
+            --background: 0 0% 9%;
+            --foreground: 0 0% 100%;
+            --primary: 0 0% 100%;
+            --primary-foreground: 0 0% 9%;
+            --secondary: 0 0% 97%;
+            --muted: 0 0% 20%;
+            --muted-foreground: 0 0% 75%;
+            --accent: 0 0% 15%;
+            --border: 0 0% 20%;
+            --radius: 2px;
+            --hero-cta-bg: 0 0% 97.3%;
+            --hero-cta-text: 0 0% 9%;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: hsl(var(--background));
+            color: hsl(var(--foreground));
+            font-family: 'Open Sans', sans-serif;
+            overflow-x: clip;
+        }
+
+        .split-char {
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+            line-height: 1 !important;
+        }
+
+        /* Ken Burns sutil para dar vida cinematográfica a las fotografías en el Hero */
+        @keyframes slow-zoom {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.06);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .hero-ken-burns {
+            animation: slow-zoom 22s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        /* Floating action pills expand on hover */
+        .floating-pill {
+            width: 48px;
+            transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 250ms ease, color 250ms ease, border-color 250ms ease;
+        }
+
+        .floating-pill:hover {
+            width: 205px;
+        }
+
+        .floating-pill-label {
+            max-width: 0;
+            opacity: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            transition: max-width 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms ease, margin 300ms ease;
+        }
+
+        .floating-pill:hover .floating-pill-label {
+            max-width: 150px;
+            opacity: 1;
+            margin-left: 10px;
+        }
+
+        /* Desktop/Click dropdown panel */
+        .nav-dropdown-panel {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(6px);
+            transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
+        }
+
+        .nav-item:hover .nav-dropdown-panel,
+        .nav-item:focus-within .nav-dropdown-panel,
+        .nav-item.is-open .nav-dropdown-panel {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* Section 2 Gallery Hover Zoom (6s cubic-bezier) */
+        .gallery-card-img {
+            transition: transform 6s cubic-bezier(0.22, 0.61, 0.36, 1);
+            will-change: transform;
+        }
+
+        .gallery-card:hover .gallery-card-img {
+            transform: scale(1.2);
+        }
+
+        /* Section 2 Responsive Masonry Columns:
+           1 (<400px), 2 (400-999px), 4 (>=1000px) */
+        .gallery-masonry-grid {
+            display: grid;
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+            row-gap: 40px;
+            column-gap: 8px;
+        }
+
+        @media (min-width: 400px) {
+            .gallery-masonry-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                column-gap: 12px;
+            }
+        }
+
+        @media (min-width: 1000px) {
+            .gallery-masonry-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                column-gap: 12px;
+            }
+            .gallery-span-2-desktop {
+                grid-column: span 2 / span 2;
+            }
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground font-body antialiased selection:bg-[#00FF9D] selection:text-neutral-950">
+
+    <!-- =====================================================================
+         SECTION 1 NAVBAR (Fixed, transparent -> black/90 blur on scroll)
+    ====================================================================== -->
+    <header
+        id="main-navbar"
+        class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between gap-2 px-4 md:px-10 py-4 bg-transparent transition-all duration-300"
+    >
+        <!-- Left: Edición Diciembre Dropdown (Obtener oferta + Instagram + YouTube) -->
+        <div class="relative nav-item shrink-0" id="edition-dropdown">
+            <button
+                type="button"
+                aria-expanded="false"
+                class="flex items-center gap-1.5 sm:gap-2 text-[12px] sm:text-[13px] font-medium tracking-wide text-white hover:text-[#00FF9D] transition-colors py-1"
+                onclick="toggleDropdown('edition-dropdown')"
+            >
+                <i data-lucide="globe" class="w-4 h-4 shrink-0 text-[#00FF9D]"></i>
+                <span class="whitespace-nowrap">Edición Diciembre</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-75 shrink-0"></i>
+            </button>
+
+            <div class="nav-dropdown-panel absolute left-0 top-full mt-2 w-56 bg-white text-neutral-900 shadow-lg py-2 rounded-[2px] z-50">
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between px-4 py-2.5 text-[13px] font-bold text-neutral-900 hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors"
+                >
+                    <span>Obtener oferta</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                </a>
+                <a
+                    href="https://www.instagram.com/menu.abuela?lqvp=bHRzdDFlM3llZXFi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors"
+                >
+                    <span>Instagram</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-60"></i>
+                </a>
+                <a
+                    href="https://youtube.com/@menu_magico?si=wrZb0GMm7GQrTdNT?sub_confirmation=1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors"
+                >
+                    <span>YouTube</span>
+                    <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 opacity-60"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Center: Menú editorial sin icono logo -->
+        <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-8 xl:gap-11">
+            <!-- Dropdown: La Abuela -->
+            <div class="relative nav-item">
+                <button
+                    type="button"
+                    class="flex items-center gap-1.5 text-[13px] font-medium tracking-wide text-white hover:text-[#00FF9D] transition-colors py-1"
+                >
+                    <span>La Abuela</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-75"></i>
+                </button>
+                <div class="nav-dropdown-panel absolute left-0 top-full mt-2 w-64 bg-white text-neutral-900 shadow-lg py-2 rounded-[2px]">
+                    <a href="#nuestra-historia" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Nuestra Historia de Campo
+                    </a>
+                    <a href="#hero-section" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Diciembre Mágico 2026
+                    </a>
+                    <a href="#galeria-recetarios" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Cocina Casera y Abundante
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dropdown: Qué Incluye -->
+            <div class="relative nav-item">
+                <button
+                    type="button"
+                    class="flex items-center gap-1.5 text-[13px] font-medium tracking-wide text-white hover:text-[#00FF9D] transition-colors py-1"
+                >
+                    <span>Qué Incluye</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-75"></i>
+                </button>
+                <div class="nav-dropdown-panel absolute left-0 top-full mt-2 w-72 bg-white text-neutral-900 shadow-lg py-2 rounded-[2px]">
+                    <a href="#que-incluye" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Pack 1 + 8 Recetarios de Regalo
+                    </a>
+                    <a href="#que-incluye" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Ingredientes de Todos los Días
+                    </a>
+                    <a href="#que-incluye" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Entrega Digital Inmediata por Email
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dropdown: Recetarios -->
+            <div class="relative nav-item">
+                <button
+                    type="button"
+                    class="flex items-center gap-1.5 text-[13px] font-medium tracking-wide text-white hover:text-[#00FF9D] transition-colors py-1"
+                >
+                    <span>Recetarios</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-75"></i>
+                </button>
+                <div class="nav-dropdown-panel absolute left-0 top-full mt-2 w-56 bg-white text-neutral-900 shadow-lg py-2 rounded-[2px]">
+                    <a href="#galeria-recetarios" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Panificados y Fermentos
+                    </a>
+                    <a href="#galeria-recetarios" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Conservas y Quesos
+                    </a>
+                    <a href="#galeria-recetarios" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Postres y Especial Vegano
+                    </a>
+                    <a href="https://abuela.impultienda.ar/checkout" target="_blank" rel="noopener noreferrer" class="block px-4 py-2.5 text-[13px] font-semibold hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Exclusivo Navidad (8 Libros)
+                    </a>
+                </div>
+            </div>
+
+            <!-- Dropdown: ¡Conectemos! -->
+            <div class="relative nav-item">
+                <button
+                    type="button"
+                    class="flex items-center gap-1.5 text-[13px] font-medium tracking-wide text-white hover:text-[#00FF9D] transition-colors py-1"
+                >
+                    <span>¡Conectemos!</span>
+                    <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-75"></i>
+                </button>
+                <div class="nav-dropdown-panel absolute right-0 top-full mt-2 w-56 bg-white text-neutral-900 shadow-lg py-2 rounded-[2px]">
+                    <a href="https://abuela.impultienda.ar/checkout" target="_blank" rel="noopener noreferrer" class="block px-4 py-2.5 text-[13px] font-semibold hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Abrir Regalo Especial (8x1)
+                    </a>
+                    <a href="https://www.instagram.com/menu.abuela?lqvp=bHRzdDFlM3llZXFi" target="_blank" rel="noopener noreferrer" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        Instagram @menu.abuela
+                    </a>
+                    <a href="https://youtube.com/@menu_magico?si=wrZb0GMm7GQrTdNT?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="block px-4 py-2.5 text-[13px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                        YouTube @menu_magico
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Right: Acceso directo a Instagram y YouTube + Hamburguesa móvil -->
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+            <a
+                href="https://www.instagram.com/menu.abuela?lqvp=bHRzdDFlM3llZXFi"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram de Recetas de la Abuela"
+                class="flex items-center gap-1.5 text-[13px] font-medium tracking-wide text-white hover:text-[#00FF9D] transition-colors py-1"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0">
+                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                </svg>
+                <span class="hidden sm:inline">Instagram</span>
+            </a>
+
+            <a
+                href="https://youtube.com/@menu_magico?si=wrZb0GMm7GQrTdNT?sub_confirmation=1"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="YouTube de Recetas de la Abuela"
+                class="flex items-center gap-1.5 text-[13px] font-medium tracking-wide text-white hover:text-[#00FF9D] transition-colors py-1"
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 shrink-0">
+                    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path>
+                    <path d="m10 15 5-3-5-3v6Z"></path>
+                </svg>
+                <span class="hidden sm:inline">YouTube</span>
+            </a>
+
+            <button
+                type="button"
+                aria-label="Abrir menú"
+                onclick="toggleMobileMenu(true)"
+                class="lg:hidden p-1.5 text-white hover:text-[#00FF9D] transition-colors"
+            >
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MOBILE FULL-SCREEN OVERLAY MENU (bg-black/95 backdrop-blur-md)
+    ====================================================================== -->
+    <div
+        id="mobile-menu-overlay"
+        class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md hidden flex-col justify-between p-6 overflow-y-auto"
+    >
+        <div class="flex items-center justify-between">
+            <span class="font-manrope font-extrabold uppercase tracking-[0.16em] text-sm text-[#00FF9D]">
+                Recetas de la Abuela
+            </span>
+            <button
+                type="button"
+                aria-label="Cerrar menú"
+                onclick="toggleMobileMenu(false)"
+                class="p-2 text-white hover:text-[#00FF9D] transition-colors"
+            >
+                <i data-lucide="x" class="w-7 h-7"></i>
+            </button>
+        </div>
+
+        <div class="my-auto py-8 space-y-4">
+            <!-- Accordion Item 1 -->
+            <div class="border-b border-white/15 pb-3">
+                <button
+                    type="button"
+                    onclick="toggleAccordion('acc-abuela')"
+                    class="w-full flex items-center justify-between text-left font-accent text-3xl text-white py-2"
+                >
+                    <span>La Abuela</span>
+                    <i data-lucide="chevron-down" class="w-5 h-5 text-[#00FF9D]"></i>
+                </button>
+                <div id="acc-abuela" class="hidden pl-3 pt-2 space-y-2 text-sm text-white/75">
+                    <a href="#hero-section" onclick="toggleMobileMenu(false)" class="block py-1 hover:text-[#00FF9D]">Nuestra Historia de Campo</a>
+                    <a href="#galeria-recetarios" onclick="toggleMobileMenu(false)" class="block py-1 hover:text-[#00FF9D]">Edición Especial de Diciembre</a>
+                </div>
+            </div>
+
+            <!-- Accordion Item 2 -->
+            <div class="border-b border-white/15 pb-3">
+                <button
+                    type="button"
+                    onclick="toggleAccordion('acc-recetarios')"
+                    class="w-full flex items-center justify-between text-left font-accent text-3xl text-white py-2"
+                >
+                    <span>Recetarios (8x1)</span>
+                    <i data-lucide="chevron-down" class="w-5 h-5 text-[#00FF9D]"></i>
+                </button>
+                <div id="acc-recetarios" class="hidden pl-3 pt-2 space-y-2 text-sm text-white/75">
+                    <a href="#galeria-recetarios" onclick="toggleMobileMenu(false)" class="block py-1 hover:text-[#00FF9D]">Explorar Categorías</a>
+                    <a href="https://abuela.impultienda.ar/checkout" target="_blank" rel="noopener noreferrer" class="block py-1 hover:text-[#00FF9D]">Exclusivo Navidad</a>
+                    <a href="https://abuela.impultienda.ar/checkout" target="_blank" rel="noopener noreferrer" class="block py-1 hover:text-[#00FF9D]">8 Libros Digitales</a>
+                </div>
+            </div>
+
+            <!-- Accordion Item 3 -->
+            <div class="border-b border-white/15 pb-3">
+                <button
+                    type="button"
+                    onclick="toggleAccordion('acc-conectar')"
+                    class="w-full flex items-center justify-between text-left font-accent text-3xl text-white py-2"
+                >
+                    <span>¡Conectemos!</span>
+                    <i data-lucide="chevron-down" class="w-5 h-5 text-[#00FF9D]"></i>
+                </button>
+                <div id="acc-conectar" class="hidden pl-3 pt-2 space-y-2 text-sm text-white/75">
+                    <a href="https://abuela.impultienda.ar/checkout" target="_blank" rel="noopener noreferrer" class="block py-1 font-semibold text-[#00FF9D]">Obtener oferta (Checkout)</a>
+                    <a href="https://www.instagram.com/menu.abuela?lqvp=bHRzdDFlM3llZXFi" target="_blank" rel="noopener noreferrer" class="block py-1 hover:text-[#00FF9D]">Instagram</a>
+                    <a href="https://youtube.com/@menu_magico?si=wrZb0GMm7GQrTdNT?sub_confirmation=1" target="_blank" rel="noopener noreferrer" class="block py-1 hover:text-[#00FF9D]">YouTube</a>
+                </div>
+            </div>
+        </div>
+
+        <a
+            href="https://abuela.impultienda.ar/checkout"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full py-3.5 text-center bg-[#00FF9D] text-neutral-950 font-manrope font-bold text-sm uppercase tracking-widest rounded-[2px]"
+        >
+            Obtener oferta · 1 + 8 de Regalo
+        </a>
+    </div>
+
+    <!-- =====================================================================
+         FLOATING NAV (Right side, desktop only)
+    ====================================================================== -->
+    <aside
+        aria-label="Accesos rápidos"
+        class="fixed right-4 md:right-6 top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col gap-4 items-end"
+    >
+        <!-- Button 1: Obtener oferta -->
+        <a
+            href="https://abuela.impultienda.ar/checkout"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="floating-pill h-12 rounded-full bg-black/90 border border-white/15 text-white flex items-center justify-center px-3.5 hover:bg-[#00FF9D] hover:border-[#00FF9D] hover:text-neutral-950 shadow-lg overflow-hidden"
+        >
+            <i data-lucide="gift" class="w-5 h-5 shrink-0"></i>
+            <span class="floating-pill-label font-manrope text-xs font-bold tracking-wide">
+                Pack 8 Libros (Regalo)
+            </span>
+        </a>
+
+        <!-- Button 2: Instagram -->
+        <a
+            href="https://www.instagram.com/menu.abuela?lqvp=bHRzdDFlM3llZXFi"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="floating-pill h-12 rounded-full bg-black/90 border border-white/15 text-white flex items-center justify-center px-3.5 hover:bg-[#00FF9D] hover:border-[#00FF9D] hover:text-neutral-950 shadow-lg overflow-hidden"
+        >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 shrink-0">
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+            </svg>
+            <span class="floating-pill-label font-manrope text-xs font-bold tracking-wide">
+                Instagram
+            </span>
+        </a>
+
+        <!-- Button 3: YouTube -->
+        <a
+            href="https://youtube.com/@menu_magico?si=wrZb0GMm7GQrTdNT?sub_confirmation=1"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="floating-pill h-12 rounded-full bg-black/90 border border-white/15 text-white flex items-center justify-center px-3.5 hover:bg-[#00FF9D] hover:border-[#00FF9D] hover:text-neutral-950 shadow-lg overflow-hidden"
+        >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 shrink-0">
+                <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"></path>
+                <path d="m10 15 5-3-5-3v6Z"></path>
+            </svg>
+            <span class="floating-pill-label font-manrope text-xs font-bold tracking-wide">
+                YouTube @menu_magico
+            </span>
+        </a>
+    </aside>
+
+    <!-- =====================================================================
+         SECTION 1: HERO (Full-Screen Scroll-Driven 3-Slide Clip-Path Slider)
+         Outer height: calc(100vh + 300vh) -> 150vh per transition
+    ====================================================================== -->
+    <section
+        id="hero-section"
+        class="relative w-full"
+        style="height: calc(100vh + 300vh);"
+    >
+        <div class="sticky top-0 w-full h-screen h-[100dvh] overflow-visible">
+            <!-- Viewport de slides -->
+            <div class="relative w-full h-full overflow-hidden bg-black">
+
+                <!-- SLIDE 1 (Base): Mesa de campo navideña (ok.jpg) -->
+                <div id="hero-slide-0" class="absolute inset-0 w-full h-full">
+                    <img
+                        src="ok.jpg"
+                        alt="La Abuela de Campo y Papá Noel en mesa navideña artesanal"
+                        class="hero-ken-burns w-full h-full object-cover object-[50%_22%] md:object-center"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/90"></div>
+                </div>
+
+                <!-- SLIDE 2 (Scroll 0vh -> 150vh): Regalo especial (P16.jpeg) -->
+                <div
+                    id="hero-slide-1"
+                    class="absolute inset-0 w-full h-full"
+                    style="clip-path: ellipse(0% 0% at 50% 50%);"
+                >
+                    <img
+                        src="../IMAGENES/P16.jpeg"
+                        alt="La Abuela y Papá Noel con el regalo especial de 8 recetarios"
+                        class="hero-ken-burns w-full h-full object-cover object-[50%_22%] md:object-center"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/15 to-black/90"></div>
+                </div>
+
+                <!-- SLIDE 3 (Scroll 150vh -> 300vh): Mesa nocturna abundante (C5.jpg) -->
+                <div
+                    id="hero-slide-2"
+                    class="absolute inset-0 w-full h-full"
+                    style="clip-path: ellipse(0% 0% at 50% 50%);"
+                >
+                    <img
+                        src="../IMAGENES/C5.jpg"
+                        alt="Mesa navideña abundante iluminada con luces cálidas"
+                        class="hero-ken-burns w-full h-full object-cover object-center"
+                    />
+                    <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-black/90"></div>
+                </div>
+
+                <!-- Micro-indicador de escena -->
+                <div class="absolute top-[64px] left-4 right-4 md:top-[76px] md:left-10 md:right-auto z-20 flex items-center gap-2.5 text-[10px] sm:text-[11px] font-manrope font-medium uppercase tracking-[0.16em] sm:tracking-[0.22em] text-white/85">
+                    <span class="inline-block w-2 h-2 rounded-full bg-[#00FF9D] shrink-0 shadow-[0_0_10px_#00FF9D]"></span>
+                    <span id="slide-caption" class="truncate">01 / Todo para que en esta Navidad no te falte nada rico</span>
+                </div>
+
+                <!-- Indicador lateral de scroll (desktop) -->
+                <div class="absolute top-1/2 left-4 md:left-10 -translate-y-1/2 z-20 hidden md:flex flex-col items-start gap-3">
+                    <div class="flex flex-col gap-2">
+                        <span id="dot-0" class="w-1.5 h-6 rounded-full bg-[#00FF9D] shadow-[0_0_10px_rgba(0,255,157,0.7)] transition-all duration-300"></span>
+                        <span id="dot-1" class="w-1.5 h-2 rounded-full bg-white/35 transition-all duration-300"></span>
+                        <span id="dot-2" class="w-1.5 h-2 rounded-full bg-white/35 transition-all duration-300"></span>
+                    </div>
+                    <span class="text-[10px] font-manrope uppercase tracking-[0.25em] text-white/60 [writing-mode:vertical-rl] rotate-180 mt-2">
+                        Scroll
+                    </span>
+                </div>
+            </div>
+
+            <!-- BLOQUE INFERIOR UNIFICADO -->
+            <div class="absolute inset-x-0 bottom-[16px] sm:bottom-[24px] md:bottom-[-16px] z-20 flex flex-col items-center justify-end pointer-events-none px-3 sm:px-6 md:px-0">
+
+                <!-- Subtítulo BOLD en verde neón claro debajo del rostro -->
+                <p
+                    id="hero-subtitle"
+                    class="font-manrope font-extrabold uppercase text-[14px] sm:text-[18px] md:text-[1.45vw] tracking-[0.2em] sm:tracking-[0.24em] text-[#00FF9D] text-center leading-snug drop-shadow-[0_2px_16px_rgba(0,0,0,0.9)] opacity-0 mb-3 md:mb-4"
+                >
+                    Para esta Navidad
+                </p>
+
+                <!-- CTA principal + Garantía digital -->
+                <div
+                    id="hero-editorial-cta"
+                    class="pointer-events-auto opacity-0 flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 w-full sm:w-auto mb-5 sm:mb-6 md:mb-5"
+                >
+                    <a
+                        href="https://abuela.impultienda.ar/checkout"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="w-full sm:w-auto max-w-[300px] sm:max-w-none text-center px-6 sm:px-7 py-2.5 sm:py-3 bg-[hsl(var(--hero-cta-bg))] text-[hsl(var(--hero-cta-text))] font-manrope font-bold text-xs sm:text-sm uppercase tracking-[0.14em] rounded-[2px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors duration-300 shadow-lg"
+                    >
+                        Hoy 1 + 8 de Regalo
+                    </a>
+                    <span class="text-[11px] sm:text-xs font-body tracking-wide text-white/90 bg-black/65 backdrop-blur-sm px-3.5 py-2 rounded-[2px] border border-white/15 text-center">
+                        Entrega inmediata por email
+                    </span>
+                </div>
+
+                <!-- H1 HEADLINE: Instrument Serif gigante -->
+                <h1
+                    id="hero-h1"
+                    class="font-accent uppercase text-white text-[clamp(2.35rem,11.2vw,4.5rem)] leading-[0.95] text-center whitespace-normal md:text-[9.8vw] md:leading-[1] md:whitespace-nowrap tracking-[-0.04em] drop-shadow-[0_8px_32px_rgba(0,0,0,0.85)] select-none w-full"
+                >
+                    RECETAS DE LA ABUELA
+                </h1>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 2: PRODUCT GALLERY (Masonry Grid — 7 Categorías de Recetas)
+         Container: bg-white py-8 md:py-16 flex justify-center, inner w-[90%] md:w-[65%]
+    ====================================================================== -->
+    <section
+        id="galeria-recetarios"
+        class="bg-white py-12 md:py-20 flex flex-col items-center justify-center"
+    >
+        <div class="w-[90%] md:w-[65%]">
+            <!-- Encabezado editorial compacto de la galería -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 md:mb-12">
+                <div>
+                    <p class="font-manrope font-bold text-[11px] sm:text-xs uppercase tracking-[0.22em] text-black/50 mb-2">
+                        Colección Digital · 8 Libros
+                    </p>
+                    <h2 class="font-accent uppercase text-3xl sm:text-4xl md:text-5xl text-black leading-[1.05] tracking-tight">
+                        Todo lo que vas a preparar
+                    </h2>
+                </div>
+                <p class="font-body text-xs sm:text-sm text-black/65 max-w-sm">
+                    Recetas paso a paso con ingredientes de todos los días para llenar tu mesa sin gastar de más.
+                </p>
+            </div>
+
+            <!-- Masonry Grid: 4 cols (>=1000px), 2 cols (400-999px), 1 col (<400px) -->
+            <div id="gallery-grid" class="gallery-masonry-grid">
+
+                <!-- Item 1: Panificados -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="gallery-card group block p-[4px]"
+                >
+                    <div class="w-full aspect-[3/4] overflow-hidden bg-neutral-100 rounded-[2px]">
+                        <img
+                            src="../IMAGENES/A1.jpeg"
+                            alt="Panificados caseros amasados por la Abuela"
+                            class="gallery-card-img w-full h-full object-cover object-[50%_58%]"
+                        />
+                    </div>
+                    <p class="text-left text-black text-sm mt-2 font-manrope font-medium flex items-center justify-between">
+                        <span>Panificados</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#00FF9D] opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </p>
+                </a>
+
+                <!-- Item 2: Fermentos -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="gallery-card group block p-[4px]"
+                >
+                    <div class="w-full aspect-[3/4] overflow-hidden bg-neutral-100 rounded-[2px]">
+                        <img
+                            src="../IMAGENES/A4.jpeg"
+                            alt="Fermentos naturales en frasco artesanal"
+                            class="gallery-card-img w-full h-full object-cover object-top"
+                        />
+                    </div>
+                    <p class="text-left text-black text-sm mt-2 font-manrope font-medium flex items-center justify-between">
+                        <span>Fermentos</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#00FF9D] opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </p>
+                </a>
+
+                <!-- Item 3: Conservas -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="gallery-card group block p-[4px]"
+                >
+                    <div class="w-full aspect-[3/4] overflow-hidden bg-neutral-100 rounded-[2px]">
+                        <img
+                            src="../IMAGENES/A3.jpeg"
+                            alt="Conservas caseras de morrones y vegetales"
+                            class="gallery-card-img w-full h-full object-cover object-[50%_56%]"
+                        />
+                    </div>
+                    <p class="text-left text-black text-sm mt-2 font-manrope font-medium flex items-center justify-between">
+                        <span>Conservas</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#00FF9D] opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </p>
+                </a>
+
+                <!-- Item 4: Postres -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="gallery-card group block p-[4px]"
+                >
+                    <div class="w-full aspect-[3/4] overflow-hidden bg-neutral-100 rounded-[2px]">
+                        <img
+                            src="../IMAGENES/C1.jpeg"
+                            alt="Postres caseros de chocolate y frutillas"
+                            class="gallery-card-img w-full h-full object-cover object-center"
+                        />
+                    </div>
+                    <p class="text-left text-black text-sm mt-2 font-manrope font-medium flex items-center justify-between">
+                        <span>Postres</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#00FF9D] opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </p>
+                </a>
+
+                <!-- Item 5: Quesos -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="gallery-card group block p-[4px]"
+                >
+                    <div class="w-full aspect-[3/4] overflow-hidden bg-neutral-100 rounded-[2px]">
+                        <img
+                            src="../IMAGENES/C2.jpg"
+                            alt="Quesos artesanales hechos en casa"
+                            class="gallery-card-img w-full h-full object-cover object-center"
+                        />
+                    </div>
+                    <p class="text-left text-black text-sm mt-2 font-manrope font-medium flex items-center justify-between">
+                        <span>Quesos</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#00FF9D] opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </p>
+                </a>
+
+                <!-- Item 6 (Centro fila 2, span 2 columnas en desktop >=1000px): Exclusivo Navidad -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="gallery-card gallery-span-2-desktop group flex flex-col h-full p-[4px]"
+                >
+                    <div class="w-full aspect-[3/4] min-[1000px]:aspect-auto min-[1000px]:flex-1 min-[1000px]:min-h-0 overflow-hidden bg-neutral-100 rounded-[2px] relative">
+                        <img
+                            src="../IMAGENES/P16.jpeg"
+                            alt="Exclusivo Navidad: comprá 1 recetario y llevate 8 de regalo"
+                            class="gallery-card-img w-full h-full object-cover object-[50%_20%]"
+                        />
+                    </div>
+                    <p class="text-left text-black text-sm mt-2 font-manrope font-medium flex items-center justify-between shrink-0">
+                        <span>Exclusivo Navidad · 1 + 8 Libros</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#00FF9D] opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </p>
+                </a>
+
+                <!-- Item 7: Especial Vegano -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="gallery-card group block p-[4px]"
+                >
+                    <div class="w-full aspect-[3/4] overflow-hidden bg-neutral-100 rounded-[2px]">
+                        <img
+                            src="../IMAGENES/A2.jpeg"
+                            alt="Especial vegano y cocina fresca de estación"
+                            class="gallery-card-img w-full h-full object-cover object-[50%_58%]"
+                        />
+                    </div>
+                    <p class="text-left text-black text-sm mt-2 font-manrope font-medium flex items-center justify-between">
+                        <span>Especial Vegano</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#00FF9D] opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </p>
+                </a>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 3: NUESTRA HISTORIA / ABOUT US (Scroll Reveal Text + Marquee)
+         Container: bg-white py-16 md:py-32 flex flex-col items-center justify-center px-6 md:px-[18%]
+    ====================================================================== -->
+    <section
+        id="nuestra-historia"
+        class="bg-white py-16 md:py-32 flex flex-col items-center justify-center overflow-hidden"
+    >
+        <div class="w-full px-6 md:px-[18%] flex flex-col items-center justify-center">
+            <!-- Título en negrita moderna (sin manuscrita) -->
+            <p class="font-manrope font-extrabold uppercase tracking-[0.24em] text-[12px] sm:text-[13px] text-center bg-black text-[#00FF9D] px-4 py-1.5 rounded-[2px] mb-[24px]">
+                Sobre la Abuela
+            </p>
+
+            <!-- Scroll Reveal Text (GSAP ScrollTrigger scrub: rotate 3 -> 0, word opacity 0.1 -> 1, blur 4px -> 0) -->
+            <div id="scroll-reveal-container" class="w-full origin-center">
+                <p
+                    id="scroll-reveal-text"
+                    class="font-accent uppercase text-[24px] leading-[36px] md:text-[40px] md:leading-[56px] text-center text-black"
+                >
+                    Porque comer rico, casero y en abundancia no debería ser un lujo. ¿Te imaginás el aroma del pan recién hecho y todos preguntando: “¿Esto también lo hiciste vos?” Hoy comprás 1 recetario y te llevás 8 libros digitales de regalo para compartir en familia todo el año.
+                </p>
+            </div>
+
+            <!-- Botón CTA -->
+            <a
+                href="https://abuela.impultienda.ar/checkout"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mt-10 md:mt-12 px-8 py-3.5 bg-black text-white font-manrope font-bold text-sm uppercase tracking-wider hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors duration-300 rounded-[2px]"
+            >
+                Abrir mi regalo · 8 Libros
+            </a>
+        </div>
+
+        <!-- Marquesina infinita (Partners / Colección Loop, mt-16 md:mt-[140px], fadeOut edges 80px) -->
+        <div class="relative w-full mt-16 md:mt-[140px] overflow-hidden group">
+            <!-- Degradado blanco en bordes izquierdo y derecho (80px) -->
+            <div class="pointer-events-none absolute inset-y-0 left-0 w-[80px] bg-gradient-to-r from-white to-transparent z-10"></div>
+            <div class="pointer-events-none absolute inset-y-0 right-0 w-[80px] bg-gradient-to-l from-white to-transparent z-10"></div>
+
+            <div class="flex w-max animate-marquee group-hover:[animation-play-state:paused]">
+                <!-- Track A -->
+                <div class="flex items-center gap-12 pr-12">
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Exclusivo Navidad</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Panificados Caseros</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Fermentos Naturales</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Conservas de Campo</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Postres Familiares</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Quesos Artesanales</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Especial Vegano</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Recetas Simples</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Mesas Abundantes</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Entrega Inmediata</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Cocina sin Desperdicio</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Edición Diciembre</span>
+                </div>
+                <!-- Track B (duplicado para loop continuo) -->
+                <div class="flex items-center gap-12 pr-12" aria-hidden="true">
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Exclusivo Navidad</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Panificados Caseros</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Fermentos Naturales</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Conservas de Campo</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Postres Familiares</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Quesos Artesanales</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Especial Vegano</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Recetas Simples</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Mesas Abundantes</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Entrega Inmediata</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Cocina sin Desperdicio</span>
+                    <span class="font-body text-[14px] tracking-[0.2em] uppercase text-black/40 hover:text-black transition-colors whitespace-nowrap">Edición Diciembre</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 4: QUÉ INCLUYE / BENEFICIOS (Full-width BG + 4 Cards + Lottie)
+    ====================================================================== -->
+    <section
+        id="que-incluye"
+        class="relative w-full py-24 md:py-36 flex flex-col items-center justify-center overflow-hidden bg-black"
+    >
+        <!-- Imagen de fondo a ancho completo con overlay editorial oscuro -->
+        <img
+            src="../IMAGENES/A5.jpeg"
+            alt="La Abuela de Campo y Papá Noel compartiendo pan casero junto al árbol navideño"
+            class="absolute inset-0 w-full h-full object-cover object-[50%_28%]"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/65 to-black/85"></div>
+
+        <!-- Contenido centrado -->
+        <div class="relative z-10 w-full flex flex-col items-center justify-center px-4">
+            <p class="font-manrope font-extrabold uppercase tracking-[0.24em] text-[11px] sm:text-xs text-[#00FF9D] mb-3 text-center">
+                Edición Especial de Diciembre
+            </p>
+
+            <h2
+                id="sec4-title"
+                class="font-accent uppercase text-[32px] sm:text-[36px] md:text-[48px] leading-[1.2] text-primary text-center mb-10 md:mb-14"
+            >
+                Lo que te llevás hoy
+            </h2>
+
+            <!-- 4 Cards Grid: grid-cols-2 md:grid-cols-4 gap-2 md:gap-[8px], w-[90%] md:w-[64%] -->
+            <div
+                id="sec4-cards"
+                class="w-[90%] md:w-[64%] grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-[8px]"
+            >
+                <!-- Card 1 -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="sec4-card group bg-black/95 border border-white/10 hover:border-[#00FF9D] px-4 md:px-6 py-6 md:py-8 flex flex-col items-center text-center gap-3 md:gap-4 transition-colors duration-300 rounded-[2px]"
+                >
+                    <div id="lottie-icon-0" class="w-10 h-10 md:w-12 md:h-12 shrink-0"></div>
+                    <span class="text-primary font-body text-[12px] md:text-[14px] tracking-wide capitalize group-hover:text-[#00FF9D] transition-colors">
+                        8 Libros de Regalo
+                    </span>
+                </a>
+
+                <!-- Card 2 -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="sec4-card group bg-black/95 border border-white/10 hover:border-[#00FF9D] px-4 md:px-6 py-6 md:py-8 flex flex-col items-center text-center gap-3 md:gap-4 transition-colors duration-300 rounded-[2px]"
+                >
+                    <div id="lottie-icon-1" class="w-10 h-10 md:w-12 md:h-12 shrink-0"></div>
+                    <span class="text-primary font-body text-[12px] md:text-[14px] tracking-wide capitalize group-hover:text-[#00FF9D] transition-colors">
+                        Ingredientes Simples
+                    </span>
+                </a>
+
+                <!-- Card 3 -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="sec4-card group bg-black/95 border border-white/10 hover:border-[#00FF9D] px-4 md:px-6 py-6 md:py-8 flex flex-col items-center text-center gap-3 md:gap-4 transition-colors duration-300 rounded-[2px]"
+                >
+                    <div id="lottie-icon-2" class="w-10 h-10 md:w-12 md:h-12 shrink-0"></div>
+                    <span class="text-primary font-body text-[12px] md:text-[14px] tracking-wide capitalize group-hover:text-[#00FF9D] transition-colors">
+                        Ahorro sin Desperdicio
+                    </span>
+                </a>
+
+                <!-- Card 4 -->
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="sec4-card group bg-black/95 border border-white/10 hover:border-[#00FF9D] px-4 md:px-6 py-6 md:py-8 flex flex-col items-center text-center gap-3 md:gap-4 transition-colors duration-300 rounded-[2px]"
+                >
+                    <div id="lottie-icon-3" class="w-10 h-10 md:w-12 md:h-12 shrink-0"></div>
+                    <span class="text-primary font-body text-[12px] md:text-[14px] tracking-wide capitalize group-hover:text-[#00FF9D] transition-colors">
+                        Entrega Inmediata
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         SECTION 5: FOOTER EDITORIAL (bg-white + Bottom Bar bg-black)
+    ====================================================================== -->
+    <footer id="footer" class="bg-white text-black w-full">
+        <!-- Top section -->
+        <div class="px-6 md:px-10 lg:px-16 pt-12 md:pt-20 pb-10 md:pb-16 flex flex-col md:flex-row justify-between gap-10 md:gap-16">
+            <!-- Left: Brand & Direct Offer -->
+            <div class="max-w-md space-y-3">
+                <p class="text-[13px] text-black/40 uppercase tracking-wider font-manrope font-bold">
+                    Edición Especial de Diciembre
+                </p>
+                <p class="font-accent uppercase text-3xl md:text-4xl text-black leading-tight">
+                    Recetas de la Abuela
+                </p>
+                <p class="text-[13px] text-black/65 font-body leading-relaxed">
+                    Porque comer rico, casero y en abundancia no debería ser un lujo.
+                </p>
+                <div class="pt-2">
+                    <a
+                        href="https://abuela.impultienda.ar/checkout"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 text-[14px] font-bold text-black bg-[#00FF9D] px-4 py-2 rounded-[2px] hover:bg-black hover:text-[#00FF9D] transition-colors duration-300"
+                    >
+                        <span>Obtener Pack 1 + 8 Libros</span>
+                        <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Right: Navigate + Social Columns -->
+            <div class="grid grid-cols-2 gap-10 sm:gap-16 md:gap-20">
+                <div>
+                    <p class="text-[12px] text-black/40 uppercase tracking-wider font-manrope font-bold mb-4">
+                        Navegar
+                    </p>
+                    <ul class="space-y-2.5">
+                        <li>
+                            <a href="#hero-section" class="inline-block text-[15px] text-black font-medium px-1.5 -mx-1.5 py-0.5 rounded-[2px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                                Inicio
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#galeria-recetarios" class="inline-block text-[15px] text-black font-medium px-1.5 -mx-1.5 py-0.5 rounded-[2px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                                Recetarios
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#nuestra-historia" class="inline-block text-[15px] text-black font-medium px-1.5 -mx-1.5 py-0.5 rounded-[2px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                                La Abuela
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#que-incluye" class="inline-block text-[15px] text-black font-medium px-1.5 -mx-1.5 py-0.5 rounded-[2px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors">
+                                Qué Incluye
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <p class="text-[12px] text-black/40 uppercase tracking-wider font-manrope font-bold mb-4">
+                        Redes
+                    </p>
+                    <ul class="space-y-2.5">
+                        <li>
+                            <a
+                                href="https://www.instagram.com/menu.abuela?lqvp=bHRzdDFlM3llZXFi"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-block text-[15px] text-black font-medium px-1.5 -mx-1.5 py-0.5 rounded-[2px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors"
+                            >
+                                Instagram
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href="https://youtube.com/@menu_magico?si=wrZb0GMm7GQrTdNT?sub_confirmation=1"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-block text-[15px] text-black font-medium px-1.5 -mx-1.5 py-0.5 rounded-[2px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors"
+                            >
+                                YouTube
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href="https://abuela.impultienda.ar/checkout"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-block text-[15px] text-black font-medium px-1.5 -mx-1.5 py-0.5 rounded-[2px] hover:bg-[#00FF9D] hover:text-neutral-950 transition-colors"
+                            >
+                                Regalo 8x1
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4-column Editorial Details Row -->
+        <div class="px-6 md:px-10 lg:px-16 pb-12 md:pb-16 pt-10 border-t border-black/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div class="space-y-1.5">
+                <p class="text-[12px] uppercase tracking-wider text-black/40 font-manrope font-bold">
+                    Colección Navidad
+                </p>
+                <p class="text-[13px] font-semibold text-black">
+                    Exclusivo Navidad
+                </p>
+                <p class="text-[12px] text-black/60 leading-relaxed">
+                    Panificados, fermentos, conservas, postres, quesos y especial vegano paso a paso.
+                </p>
+            </div>
+
+            <div class="space-y-1.5">
+                <p class="text-[12px] uppercase tracking-wider text-black/40 font-manrope font-bold">
+                    Promoción Diciembre
+                </p>
+                <p class="text-[13px] font-semibold text-black">
+                    1 Recetario + 8 de Regalo
+                </p>
+                <p class="text-[12px] text-black/60 leading-relaxed">
+                    Comprás 1 recetario hoy y recibís la colección completa de 8 libros digitales.
+                </p>
+            </div>
+
+            <div class="space-y-1.5">
+                <p class="text-[12px] uppercase tracking-wider text-black/40 font-manrope font-bold">
+                    Entrega Digital
+                </p>
+                <p class="text-[13px] font-semibold text-black">
+                    Inmediata por Email
+                </p>
+                <p class="text-[12px] text-black/60 leading-relaxed flex items-center gap-1.5">
+                    <i data-lucide="zap" class="w-3.5 h-3.5 text-black shrink-0"></i>
+                    <span>Acceso directo en celular, tablet o PC.</span>
+                </p>
+            </div>
+
+            <div class="space-y-1.5">
+                <p class="text-[12px] uppercase tracking-wider text-black/40 font-manrope font-bold">
+                    Comunidad
+                </p>
+                <p class="text-[13px] font-semibold text-black">
+                    La Abuela de Campo
+                </p>
+                <p class="text-[12px] text-black/60 leading-relaxed">
+                    Seguinos en @menu.abuela en Instagram y @menu_magico en YouTube.
+                </p>
+            </div>
+        </div>
+
+        <!-- Bottom bar -->
+        <div class="bg-black px-6 md:px-10 lg:px-16 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+            <p class="text-[12px] text-white/50">
+                © 2026 Recetas de la Abuela • Hecho con amor de campo y magia moderna.
+            </p>
+            <div class="flex items-center gap-5 text-[12px] text-white/50">
+                <a
+                    href="https://abuela.impultienda.ar/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-[#00FF9D] transition-colors"
+                >
+                    Obtener Oferta
+                </a>
+                <a
+                    href="https://www.instagram.com/menu.abuela?lqvp=bHRzdDFlM3llZXFi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-[#00FF9D] transition-colors"
+                >
+                    Instagram
+                </a>
+                <a
+                    href="https://youtube.com/@menu_magico?si=wrZb0GMm7GQrTdNT?sub_confirmation=1"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-[#00FF9D] transition-colors"
+                >
+                    YouTube
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. INICIALIZACIÓN DE ICONOS LUCIDE Y PLUGINS GSAP
+        // =========================================================================
+        lucide.createIcons();
+        gsap.registerPlugin(ScrollTrigger, SplitText);
+
+        // =========================================================================
+        // 2. NAVBAR SCROLL BEHAVIOR (scrollY > 50 -> bg-black/90 + blur + compact)
+        // =========================================================================
+        const navbar = document.getElementById('main-navbar');
+
+        function handleNavbarScroll() {
+            const scrolled = window.scrollY > 50;
+            if (scrolled) {
+                navbar.classList.remove('bg-transparent', 'py-4');
+                navbar.classList.add('bg-black/90', 'backdrop-blur-[80px]', 'shadow-md', 'py-2.5');
+            } else {
+                navbar.classList.add('bg-transparent', 'py-4');
+                navbar.classList.remove('bg-black/90', 'backdrop-blur-[80px]', 'shadow-md', 'py-2.5');
+            }
+        }
+
+        window.addEventListener('scroll', handleNavbarScroll, { passive: true });
+        handleNavbarScroll();
+
+        // =========================================================================
+        // 3. GSAP SPLITTEXT ANIMATION (HERO H1 -> SUBTITLE BOLD -> CTA)
+        // =========================================================================
+        function runHeroTypography() {
+            const h1El = document.getElementById('hero-h1');
+            const subEl = document.getElementById('hero-subtitle');
+            const ctaEl = document.getElementById('hero-editorial-cta');
+
+            const splitH1 = new SplitText(h1El, {
+                type: 'chars',
+                smartWrap: true,
+                charsClass: 'split-char font-accent',
+            });
+
+            const splitSub = new SplitText(subEl, {
+                type: 'chars',
+                smartWrap: true,
+                charsClass: 'split-char font-manrope font-extrabold',
+            });
+
+            gsap.set(subEl, { opacity: 1 });
+            gsap.set(splitH1.chars, { opacity: 0, y: 40 });
+            gsap.set(splitSub.chars, { opacity: 0, y: 24 });
+
+            const tl = gsap.timeline();
+
+            tl.to(splitH1.chars, {
+                opacity: 1,
+                y: 0,
+                duration: 0.8,
+                stagger: 0.03,
+                ease: 'power3.out',
+            })
+                .to(
+                    splitSub.chars,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.65,
+                        stagger: 0.025,
+                        ease: 'power3.out',
+                    },
+                    '>-0.2'
+                )
+                .fromTo(
+                    ctaEl,
+                    { opacity: 0, y: 18 },
+                    { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
+                    '<+0.15'
+                );
+        }
+
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(runHeroTypography);
+        } else {
+            window.addEventListener('DOMContentLoaded', runHeroTypography);
+        }
+
+        // =========================================================================
+        // 4. SCROLL-DRIVEN HERO CLIP-PATH ELLIPSE SLIDER
+        //    SCROLL_PER_SLIDE_VH = 150
+        // =========================================================================
+        const heroSection = document.getElementById('hero-section');
+        const slide1 = document.getElementById('hero-slide-1');
+        const slide2 = document.getElementById('hero-slide-2');
+        const slideCaption = document.getElementById('slide-caption');
+        const dots = [
+            document.getElementById('dot-0'),
+            document.getElementById('dot-1'),
+            document.getElementById('dot-2'),
+        ];
+
+        const captions = [
+            '01 / Todo para que en esta Navidad no te falte nada rico',
+            '02 / Hoy comprás 1 recetario y te llevás 8 de regalo',
+            '03 / Recetas 100% caseras para compartir sin medir cada bocado',
+        ];
+
+        function easeInOutCubic(p) {
+            const clamped = Math.max(0, Math.min(1, p));
+            return clamped < 0.5
+                ? 4 * clamped * clamped * clamped
+                : 1 - Math.pow(-2 * clamped + 2, 3) / 2;
+        }
+
+        function setActiveSlideIndicator(index) {
+            if (slideCaption) {
+                slideCaption.textContent = captions[index];
+            }
+            dots.forEach((dot, i) => {
+                if (!dot) return;
+                if (i === index) {
+                    dot.classList.remove('h-2', 'bg-white/35');
+                    dot.classList.add('h-6', 'bg-[#00FF9D]', 'shadow-[0_0_10px_rgba(0,255,157,0.7)]');
+                } else {
+                    dot.classList.add('h-2', 'bg-white/35');
+                    dot.classList.remove('h-6', 'bg-[#00FF9D]', 'shadow-[0_0_10px_rgba(0,255,157,0.7)]');
+                }
+            });
+        }
+
+        function updateHeroClipPaths() {
+            const rect = heroSection.getBoundingClientRect();
+            const scrollYInSection = Math.max(0, -rect.top);
+            const vh = window.innerHeight;
+            const scrollPerSlidePx = 1.5 * vh;
+
+            const rawP1 = scrollYInSection / scrollPerSlidePx;
+            if (rawP1 <= 0) {
+                slide1.style.clipPath = 'ellipse(0% 0% at 50% 50%)';
+            } else {
+                const eased1 = easeInOutCubic(rawP1);
+                slide1.style.clipPath = `ellipse(${5 + eased1 * 150}% ${8 + eased1 * 150}% at 50% 50%)`;
+            }
+
+            const rawP2 = (scrollYInSection - scrollPerSlidePx) / scrollPerSlidePx;
+            if (rawP2 <= 0) {
+                slide2.style.clipPath = 'ellipse(0% 0% at 50% 50%)';
+            } else {
+                const eased2 = easeInOutCubic(rawP2);
+                slide2.style.clipPath = `ellipse(${5 + eased2 * 150}% ${8 + eased2 * 150}% at 50% 50%)`;
+            }
+
+            if (rawP2 > 0.45) {
+                setActiveSlideIndicator(2);
+            } else if (rawP1 > 0.45) {
+                setActiveSlideIndicator(1);
+            } else {
+                setActiveSlideIndicator(0);
+            }
+        }
+
+        window.addEventListener(
+            'scroll',
+            () => {
+                requestAnimationFrame(updateHeroClipPaths);
+            },
+            { passive: true }
+        );
+        window.addEventListener('resize', updateHeroClipPaths);
+        updateHeroClipPaths();
+
+        // =========================================================================
+        // 5. SECTION 2: PRODUCT GALLERY ENTRY ANIMATION (GSAP ScrollTrigger)
+        //    Initial: opacity: 0, y: +120, filter: blur(10px)
+        //    Animate to: opacity: 1, y: 0, filter: blur(0px), 0.8s, stagger 0.05s
+        // =========================================================================
+        const galleryCards = gsap.utils.toArray('#gallery-grid .gallery-card');
+        if (galleryCards.length) {
+            gsap.fromTo(
+                galleryCards,
+                {
+                    opacity: 0,
+                    y: 120,
+                    filter: 'blur(10px)',
+                },
+                {
+                    opacity: 1,
+                    y: 0,
+                    filter: 'blur(0px)',
+                    duration: 0.8,
+                    ease: 'power3.out',
+                    stagger: 0.05,
+                    clearProps: 'filter,transform',
+                    scrollTrigger: {
+                        trigger: '#gallery-grid',
+                        start: 'top 85%',
+                        once: true,
+                    },
+                }
+            );
+        }
+
+        // =========================================================================
+        // 6. SECTION 3: SCROLL REVEAL TEXT (GSAP ScrollTrigger scrub)
+        //    Container rotation: 3 -> 0 (start: "top bottom", end: "bottom bottom")
+        //    Words: opacity 0.1 -> 1, blur(4px) -> blur(0px), stagger 0.05
+        //           (start: "top bottom-=20%", end: "bottom bottom")
+        // =========================================================================
+        const revealContainer = document.getElementById('scroll-reveal-container');
+        const revealTextEl = document.getElementById('scroll-reveal-text');
+
+        if (revealContainer && revealTextEl) {
+            const splitReveal = new SplitText(revealTextEl, {
+                type: 'words',
+                wordsClass: 'inline-block will-change-[opacity,filter]',
+            });
+
+            gsap.fromTo(
+                revealContainer,
+                { rotate: 3 },
+                {
+                    rotate: 0,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: revealContainer,
+                        start: 'top bottom',
+                        end: 'bottom bottom',
+                        scrub: true,
+                    },
+                }
+            );
+
+            gsap.fromTo(
+                splitReveal.words,
+                {
+                    opacity: 0.1,
+                    filter: 'blur(4px)',
+                },
+                {
+                    opacity: 1,
+                    filter: 'blur(0px)',
+                    stagger: 0.05,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: revealContainer,
+                        start: 'top bottom-=20%',
+                        end: 'bottom bottom',
+                        scrub: true,
+                    },
+                }
+            );
+        }
+
+        // =========================================================================
+        // 7. SECTION 4: TITLE SPLITTEXT + 4 CARDS STAGGER + LOTTIE LOOP ICONS
+        // =========================================================================
+        const sec4TitleEl = document.getElementById('sec4-title');
+        if (sec4TitleEl) {
+            const runSec4Title = () => {
+                const splitSec4 = new SplitText(sec4TitleEl, {
+                    type: 'chars',
+                    smartWrap: true,
+                    charsClass: 'split-char font-accent',
+                });
+                gsap.fromTo(
+                    splitSec4.chars,
+                    { opacity: 0, y: 40 },
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.8,
+                        stagger: 0.03,
+                        ease: 'power3.out',
+                        scrollTrigger: {
+                            trigger: '#que-incluye',
+                            start: 'top 80%',
+                            once: true,
+                        },
+                    }
+                );
+            };
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(runSec4Title);
+            } else {
+                runSec4Title();
+            }
+        }
+
+        const sec4Cards = gsap.utils.toArray('#sec4-cards .sec4-card');
+        if (sec4Cards.length) {
+            gsap.fromTo(
+                sec4Cards,
+                { opacity: 0, y: 80 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.7,
+                    stagger: 0.15,
+                    ease: 'power3.out',
+                    clearProps: 'transform',
+                    scrollTrigger: {
+                        trigger: '#sec4-cards',
+                        start: 'top 90%',
+                        once: true,
+                    },
+                }
+            );
+        }
+
+        // Generador estándar de grupos y capas Lottie (ty: 'gr' con stroke y transform)
+        function lottieStroke(rgba, width) {
+            return {
+                ty: 'st',
+                c: { a: 0, k: rgba },
+                o: { a: 0, k: 100 },
+                w: { a: 0, k: width },
+                lc: 2,
+                lj: 2,
+            };
+        }
+
+        function lottieGroup(items) {
+            return {
+                ty: 'gr',
+                it: [
+                    ...items,
+                    {
+                        ty: 'tr',
+                        p: { a: 0, k: [0, 0] },
+                        a: { a: 0, k: [0, 0] },
+                        s: { a: 0, k: [100, 100] },
+                        r: { a: 0, k: 0 },
+                        o: { a: 0, k: 100 },
+                    },
+                ],
+            };
+        }
+
+        function lottiePulseScale() {
+            return {
+                a: 1,
+                k: [
+                    {
+                        t: 0,
+                        s: [94, 94, 100],
+                        i: { x: [0.42, 0.42, 0.42], y: [1, 1, 1] },
+                        o: { x: [0.58, 0.58, 0.58], y: [0, 0, 0] },
+                    },
+                    {
+                        t: 30,
+                        s: [106, 106, 100],
+                        i: { x: [0.42, 0.42, 0.42], y: [1, 1, 1] },
+                        o: { x: [0.58, 0.58, 0.58], y: [0, 0, 0] },
+                    },
+                    { t: 60, s: [94, 94, 100] },
+                ],
+            };
+        }
+
+        function makeLottieAnim(layers) {
+            return {
+                v: '5.7.4',
+                fr: 30,
+                ip: 0,
+                op: 60,
+                w: 64,
+                h: 64,
+                nm: 'icon',
+                ddd: 0,
+                assets: [],
+                layers,
+            };
+        }
+
+        const WHITE = [1, 1, 1, 1];
+        const NEON = [0, 1, 0.616, 1];
+
+        const lottieDefinitions = [
+            // 0: 8 Libros de Regalo (caja blanca delineada + lazo verde neón pulsante)
+            makeLottieAnim([
+                {
+                    ddd: 0, ind: 1, ty: 4, nm: 'gift-box', sr: 1,
+                    ks: { o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, p: { a: 0, k: [32, 34, 0] }, a: { a: 0, k: [0, 0, 0] }, s: { a: 0, k: [100, 100, 100] } },
+                    shapes: [
+                        lottieGroup([
+                            { ty: 'rc', d: 1, s: { a: 0, k: [34, 28] }, p: { a: 0, k: [0, 4] }, r: { a: 0, k: 4 } },
+                            lottieStroke(WHITE, 2.8),
+                        ]),
+                    ],
+                    ip: 0, op: 60, st: 0,
+                },
+                {
+                    ddd: 0, ind: 2, ty: 4, nm: 'gift-ribbon', sr: 1,
+                    ks: { o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, p: { a: 0, k: [32, 34, 0] }, a: { a: 0, k: [0, 0, 0] }, s: lottiePulseScale() },
+                    shapes: [
+                        lottieGroup([
+                            { ty: 'sh', d: 1, ks: { a: 0, k: { i: [[0,0],[0,0]], o: [[0,0],[0,0]], v: [[0,-10],[0,18]], c: false } } },
+                            { ty: 'sh', d: 1, ks: { a: 0, k: { i: [[0,0],[0,0]], o: [[0,0],[0,0]], v: [[-17,-1],[17,-1]], c: false } } },
+                            { ty: 'rc', d: 1, s: { a: 0, k: [14, 7] }, p: { a: 0, k: [0, -14] }, r: { a: 0, k: 3 } },
+                            lottieStroke(NEON, 2.8),
+                        ]),
+                    ],
+                    ip: 0, op: 60, st: 0,
+                },
+            ]),
+            // 1: Ingredientes Simples (aro blanco + estrella rotatoria neón)
+            makeLottieAnim([
+                {
+                    ddd: 0, ind: 1, ty: 4, nm: 'ring', sr: 1,
+                    ks: { o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, p: { a: 0, k: [32, 32, 0] }, a: { a: 0, k: [0, 0, 0] }, s: { a: 0, k: [100, 100, 100] } },
+                    shapes: [
+                        lottieGroup([
+                            { ty: 'el', d: 1, s: { a: 0, k: [42, 42] }, p: { a: 0, k: [0, 0] } },
+                            lottieStroke(WHITE, 2.8),
+                        ]),
+                    ],
+                    ip: 0, op: 60, st: 0,
+                },
+                {
+                    ddd: 0, ind: 2, ty: 4, nm: 'star', sr: 1,
+                    ks: {
+                        o: { a: 0, k: 100 },
+                        r: {
+                            a: 1,
+                            k: [
+                                { t: 0, s: [0], i: { x: [0.5], y: [1] }, o: { x: [0.5], y: [0] } },
+                                { t: 60, s: [180] },
+                            ],
+                        },
+                        p: { a: 0, k: [32, 32, 0] },
+                        a: { a: 0, k: [0, 0, 0] },
+                        s: { a: 0, k: [100, 100, 100] },
+                    },
+                    shapes: [
+                        lottieGroup([
+                            { ty: 'sr', sy: 1, d: 1, pt: { a: 0, k: 4 }, p: { a: 0, k: [0, 0] }, r: { a: 0, k: 0 }, ir: { a: 0, k: 5 }, is: { a: 0, k: 0 }, or: { a: 0, k: 13 }, os: { a: 0, k: 0 } },
+                            lottieStroke(NEON, 2.8),
+                        ]),
+                    ],
+                    ip: 0, op: 60, st: 0,
+                },
+            ]),
+            // 2: Ahorro sin Desperdicio (aro blanco + check neón pulsante)
+            makeLottieAnim([
+                {
+                    ddd: 0, ind: 1, ty: 4, nm: 'ring', sr: 1,
+                    ks: { o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, p: { a: 0, k: [32, 32, 0] }, a: { a: 0, k: [0, 0, 0] }, s: { a: 0, k: [100, 100, 100] } },
+                    shapes: [
+                        lottieGroup([
+                            { ty: 'el', d: 1, s: { a: 0, k: [42, 42] }, p: { a: 0, k: [0, 0] } },
+                            lottieStroke(WHITE, 2.8),
+                        ]),
+                    ],
+                    ip: 0, op: 60, st: 0,
+                },
+                {
+                    ddd: 0, ind: 2, ty: 4, nm: 'check', sr: 1,
+                    ks: { o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, p: { a: 0, k: [32, 32, 0] }, a: { a: 0, k: [0, 0, 0] }, s: lottiePulseScale() },
+                    shapes: [
+                        lottieGroup([
+                            { ty: 'sh', d: 1, ks: { a: 0, k: { i: [[0,0],[0,0],[0,0]], o: [[0,0],[0,0],[0,0]], v: [[-9,1],[-2,8],[10,-7]], c: false } } },
+                            lottieStroke(NEON, 3.2),
+                        ]),
+                    ],
+                    ip: 0, op: 60, st: 0,
+                },
+            ]),
+            // 3: Entrega Inmediata (aro blanco + rayo neón pulsante)
+            makeLottieAnim([
+                {
+                    ddd: 0, ind: 1, ty: 4, nm: 'ring', sr: 1,
+                    ks: { o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, p: { a: 0, k: [32, 32, 0] }, a: { a: 0, k: [0, 0, 0] }, s: { a: 0, k: [100, 100, 100] } },
+                    shapes: [
+                        lottieGroup([
+                            { ty: 'el', d: 1, s: { a: 0, k: [42, 42] }, p: { a: 0, k: [0, 0] } },
+                            lottieStroke(WHITE, 2.8),
+                        ]),
+                    ],
+                    ip: 0, op: 60, st: 0,
+                },
+                {
+                    ddd: 0, ind: 2, ty: 4, nm: 'bolt', sr: 1,
+                    ks: { o: { a: 0, k: 100 }, r: { a: 0, k: 0 }, p: { a: 0, k: [32, 32, 0] }, a: { a: 0, k: [0, 0, 0] }, s: lottiePulseScale() },
+                    shapes: [
+                        lottieGroup([
+                            {
+                                ty: 'sh', d: 1,
+                                ks: { a: 0, k: { i: [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]], o: [[0,0],[0,0],[0,0],[0,0],[0,0],[0,0]], v: [[2,-12],[-8,1],[0,1],[-2,12],[8,-1],[0,-1]], c: true } },
+                            },
+                            lottieStroke(NEON, 2.8),
+                        ]),
+                    ],
+                    ip: 0, op: 60, st: 0,
+                },
+            ]),
+        ];
+
+        if (window.lottie) {
+            lottieDefinitions.forEach((animData, idx) => {
+                const container = document.getElementById(`lottie-icon-${idx}`);
+                if (container) {
+                    window.lottie.loadAnimation({
+                        container,
+                        renderer: 'svg',
+                        loop: true,
+                        autoplay: true,
+                        animationData: animData,
+                    });
+                }
+            });
+        }
+
+        // =========================================================================
+        // 8. INTERACCIONES DE MENÚ Y DROPDOWN
+        // =========================================================================
+        function toggleDropdown(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const isOpen = el.classList.toggle('is-open');
+            const btn = el.querySelector('button');
+            if (btn) btn.setAttribute('aria-expanded', String(isOpen));
+        }
+
+        function toggleMobileMenu(open) {
+            const overlay = document.getElementById('mobile-menu-overlay');
+            if (!overlay) return;
+            if (open) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            } else {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+        }
+
+        function toggleAccordion(id) {
+            const panel = document.getElementById(id);
+            if (panel) panel.classList.toggle('hidden');
+        }
+
+        // Cerrar dropdown clickeando afuera
+        document.addEventListener('click', (e) => {
+            const editionEl = document.getElementById('edition-dropdown');
+            if (editionEl && !editionEl.contains(e.target)) {
+                editionEl.classList.remove('is-open');
+                const btn = editionEl.querySelector('button');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    </script>
+</body>
+</html>
